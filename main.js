@@ -14,7 +14,14 @@ const { enforceStoreStartup } = require('./store-startup');
 const { createDesktopWidget } = require('./desktop-widget');
 let studyWidget = null;
 
-const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
+let CFG = {};
+try {
+  CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
+} catch (e) {
+  // config.json ships next to the app. If it is missing or corrupt, starting with the
+  // defaults below beats throwing here, before there is any window to report anything in.
+  console.error('config.json could not be read, using defaults:', e && e.message);
+}
 const APP_NAME = CFG.appName || 'Dr. Wael';
 
 let win = null;
